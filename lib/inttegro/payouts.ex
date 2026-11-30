@@ -130,6 +130,44 @@ defmodule Inttegro.Payouts do
     end
   end
 
+  @doc "Set the inclusive GHS payout range in minor currency units."
+  @spec set_limits(Client.t(), Inttegro.Payouts.SetLimitsRequest.t(), keyword()) ::
+          {:ok, Inttegro.Payouts.SettingsMutation.t()} | {:error, Exception.t()}
+  def set_limits(client, request, options \\ []) do
+    with {:ok, value} <-
+           Client.request(
+             client,
+             "POST",
+             "/payouts/set_limits",
+             Inttegro.Codec.encode(request),
+             options,
+             "payouts.set_limits",
+             "settings",
+             true
+           ) do
+      {:ok, Inttegro.Payouts.SettingsMutation.from_map(value)}
+    end
+  end
+
+  @doc "Select the balance-transaction aging rule used for payouts."
+  @spec set_bt_aging_spec(Client.t(), Inttegro.Payouts.SetBTAgingSpecRequest.t(), keyword()) ::
+          {:ok, Inttegro.Payouts.SettingsMutation.t()} | {:error, Exception.t()}
+  def set_bt_aging_spec(client, request, options \\ []) do
+    with {:ok, value} <-
+           Client.request(
+             client,
+             "POST",
+             "/payouts/set_bt_aging_spec",
+             Inttegro.Codec.encode(request),
+             options,
+             "payouts.set_bt_aging_spec",
+             "settings",
+             true
+           ) do
+      {:ok, Inttegro.Payouts.SettingsMutation.from_map(value)}
+    end
+  end
+
   @doc """
   Retrieve the current payout settings for your application, including configured payout destinations and schedule information.
 

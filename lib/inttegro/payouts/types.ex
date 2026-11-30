@@ -654,7 +654,10 @@ defmodule Inttegro.Payouts.AmountLimits do
   @enforce_keys [:min, :max]
   defstruct min: nil, max: nil
 
-  @type t :: %__MODULE__{min: Inttegro.Money.Amount.t(), max: Inttegro.Money.Amount.t()}
+  @type t :: %__MODULE__{
+          min: Inttegro.Payouts.LimitValue.t(),
+          max: Inttegro.Payouts.LimitValue.t()
+        }
 
   @spec new!(map() | keyword()) :: t()
   def new!(attrs), do: struct!(__MODULE__, attrs)
@@ -663,8 +666,8 @@ defmodule Inttegro.Payouts.AmountLimits do
   @spec from_map(map()) :: t()
   def from_map(map) do
     %__MODULE__{
-      min: Inttegro.Money.Amount.from_map(Map.fetch!(map, "min")),
-      max: Inttegro.Money.Amount.from_map(Map.fetch!(map, "max"))
+      min: Inttegro.Payouts.LimitValue.from_map(Map.fetch!(map, "min")),
+      max: Inttegro.Payouts.LimitValue.from_map(Map.fetch!(map, "max"))
     }
   end
 
@@ -672,6 +675,39 @@ defmodule Inttegro.Payouts.AmountLimits do
   @spec to_map(t()) :: map()
   def to_map(value),
     do: %{"min" => Inttegro.Codec.encode(value.min), "max" => Inttegro.Codec.encode(value.max)}
+end
+
+defmodule Inttegro.Payouts.LimitValue do
+  @moduledoc """
+  A payout limit expressed in the currency's smallest unit.
+
+  Read `value` as an integer number of minor units; the enclosing currency field determines which
+  currency the value belongs to.
+  """
+  @enforce_keys [:value]
+  defstruct value: nil
+  @type t :: %__MODULE__{value: integer()}
+  def new!(attrs), do: struct!(__MODULE__, attrs)
+  def from_map(map), do: %__MODULE__{value: Map.fetch!(map, "value")}
+  def to_map(value), do: %{"value" => value.value}
+end
+
+defmodule Inttegro.Payouts.AmountLimitsByCurrency do
+  @moduledoc """
+  Closed set of currency-specific payout limits returned by the API.
+
+  The `ghs` field contains the inclusive minimum and maximum values for Ghana cedi payouts,
+  expressed in the currency's smallest unit.
+  """
+  @enforce_keys [:ghs]
+  defstruct ghs: nil
+  @type t :: %__MODULE__{ghs: Inttegro.Payouts.AmountLimits.t()}
+  def new!(attrs), do: struct!(__MODULE__, attrs)
+
+  def from_map(map),
+    do: %__MODULE__{ghs: Inttegro.Payouts.AmountLimits.from_map(Map.fetch!(map, "ghs"))}
+
+  def to_map(value), do: %{"ghs" => Inttegro.Codec.encode(value.ghs)}
 end
 
 defmodule Inttegro.Payouts.SettingsLimits do
@@ -683,7 +719,7 @@ defmodule Inttegro.Payouts.SettingsLimits do
   @enforce_keys [:amount]
   defstruct amount: nil
 
-  @type t :: %__MODULE__{amount: Inttegro.Payouts.AmountLimits.t()}
+  @type t :: %__MODULE__{amount: Inttegro.Payouts.AmountLimitsByCurrency.t()}
 
   @spec new!(map() | keyword()) :: t()
   def new!(attrs), do: struct!(__MODULE__, attrs)
@@ -691,7 +727,9 @@ defmodule Inttegro.Payouts.SettingsLimits do
   @doc false
   @spec from_map(map()) :: t()
   def from_map(map) do
-    %__MODULE__{amount: Inttegro.Payouts.AmountLimits.from_map(Map.fetch!(map, "amount"))}
+    %__MODULE__{
+      amount: Inttegro.Payouts.AmountLimitsByCurrency.from_map(Map.fetch!(map, "amount"))
+    }
   end
 
   @doc false
@@ -1036,6 +1074,136 @@ defmodule Inttegro.Payouts.ScheduleRequest do
     |> Enum.reject(fn {_key, item} -> is_nil(item) end)
     |> Map.new()
   end
+end
+
+defmodule Inttegro.Payouts.AmountRangeInput do
+  @moduledoc """
+  Inclusive GHS payout range expressed in pesewas.
+
+  Both `min` and `max` are required integers. Use this value inside `AmountLimitsInput` rather than
+  constructing an untyped map.
+  """
+  @enforce_keys [:min, :max]
+  defstruct min: nil, max: nil
+  @type t :: %__MODULE__{min: integer(), max: integer()}
+  def new!(attrs), do: struct!(__MODULE__, attrs)
+  def from_map(map), do: %__MODULE__{min: Map.fetch!(map, "min"), max: Map.fetch!(map, "max")}
+  def to_map(value), do: %{"min" => value.min, "max" => value.max}
+end
+
+defmodule Inttegro.Payouts.AmountLimitsInput do
+  @moduledoc """
+  Closed currency-specific payout-limit input.
+
+  The `ghs` field is the only supported currency branch and contains the exact inclusive range sent
+  to the payout settings operation.
+  """
+  @enforce_keys [:ghs]
+  defstruct ghs: nil
+  @type t :: %__MODULE__{ghs: Inttegro.Payouts.AmountRangeInput.t()}
+  def new!(attrs), do: struct!(__MODULE__, attrs)
+
+  def from_map(map),
+    do: %__MODULE__{ghs: Inttegro.Payouts.AmountRangeInput.from_map(Map.fetch!(map, "ghs"))}
+
+  def to_map(value), do: %{"ghs" => Inttegro.Codec.encode(value.ghs)}
+end
+
+defmodule Inttegro.Payouts.LimitsInput do
+  @moduledoc """
+  Typed payout limit settings accepted by the API.
+
+  The `amount` field contains the closed currency-specific limit object and prevents arbitrary keys
+  from entering the public request contract.
+  """
+  @enforce_keys [:amount]
+  defstruct amount: nil
+  @type t :: %__MODULE__{amount: Inttegro.Payouts.AmountLimitsInput.t()}
+  def new!(attrs), do: struct!(__MODULE__, attrs)
+
+  def from_map(map),
+    do: %__MODULE__{
+      amount: Inttegro.Payouts.AmountLimitsInput.from_map(Map.fetch!(map, "amount"))
+    }
+
+  def to_map(value), do: %{"amount" => Inttegro.Codec.encode(value.amount)}
+end
+
+defmodule Inttegro.Payouts.SetLimitsRequest do
+  @moduledoc """
+  Complete request for setting payout limits.
+
+  Construct this request with `LimitsInput` and pass it to `Inttegro.Payouts.set_limits/3` to update
+  the inclusive GHS payout range.
+  """
+  @enforce_keys [:limits]
+  defstruct limits: nil
+  @type t :: %__MODULE__{limits: Inttegro.Payouts.LimitsInput.t()}
+  def new!(attrs), do: struct!(__MODULE__, attrs)
+
+  def from_map(map),
+    do: %__MODULE__{limits: Inttegro.Payouts.LimitsInput.from_map(Map.fetch!(map, "limits"))}
+
+  def to_map(value), do: %{"limits" => Inttegro.Codec.encode(value.limits)}
+end
+
+defmodule Inttegro.Payouts.BTAgingSpecID do
+  @moduledoc """
+  Supported balance-transaction aging rule identifiers for payouts.
+
+  Use one of the declared atoms when selecting how long balance transactions must age before they
+  become eligible for payout.
+  """
+  @type t :: :immediate | :hourly_24 | :hourly_48 | :hourly_168
+  @values %{
+    immediate: "bt_aging_spec_immediate",
+    hourly_24: "bt_aging_spec_24_hourly",
+    hourly_48: "bt_aging_spec_48_hourly",
+    hourly_168: "bt_aging_spec_168_hourly"
+  }
+  def encode(value), do: Map.fetch!(@values, value)
+
+  def decode(value),
+    do: Enum.find_value(@values, value, fn {key, wire} -> if wire == value, do: key end)
+end
+
+defmodule Inttegro.Payouts.BTAgingSpecSelection do
+  @moduledoc """
+  Selects a balance-transaction aging rule by stable ID.
+
+  The `id` field accepts only values from `BTAgingSpecID`, keeping arbitrary strings out of the
+  payout settings request.
+  """
+  @enforce_keys [:id]
+  defstruct id: nil
+  @type t :: %__MODULE__{id: Inttegro.Payouts.BTAgingSpecID.t()}
+  def new!(attrs), do: struct!(__MODULE__, attrs)
+
+  def from_map(map),
+    do: %__MODULE__{id: Inttegro.Payouts.BTAgingSpecID.decode(Map.fetch!(map, "id"))}
+
+  def to_map(value), do: %{"id" => Inttegro.Payouts.BTAgingSpecID.encode(value.id)}
+end
+
+defmodule Inttegro.Payouts.SetBTAgingSpecRequest do
+  @moduledoc """
+  Complete request for selecting payout balance-transaction aging.
+
+  Construct this request with a `BTAgingSpecSelection` and pass it to
+  `Inttegro.Payouts.set_bt_aging_spec/3`.
+  """
+  @enforce_keys [:bt_aging_spec]
+  defstruct bt_aging_spec: nil
+  @type t :: %__MODULE__{bt_aging_spec: Inttegro.Payouts.BTAgingSpecSelection.t()}
+  def new!(attrs), do: struct!(__MODULE__, attrs)
+
+  def from_map(map),
+    do: %__MODULE__{
+      bt_aging_spec:
+        Inttegro.Payouts.BTAgingSpecSelection.from_map(Map.fetch!(map, "bt_aging_spec"))
+    }
+
+  def to_map(value), do: %{"bt_aging_spec" => Inttegro.Codec.encode(value.bt_aging_spec)}
 end
 
 defmodule Inttegro.Payouts.SetDestinationsRequest do
