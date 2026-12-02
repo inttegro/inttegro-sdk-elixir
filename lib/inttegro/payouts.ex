@@ -130,7 +130,13 @@ defmodule Inttegro.Payouts do
     end
   end
 
-  @doc "Set the inclusive GHS payout range in minor currency units."
+  @doc """
+  Updates the inclusive payout amount range for GHS.
+
+  Amounts are integral minor units, so `25000` represents GHS 250.00. The minimum must not exceed
+  the maximum, and both values must be permitted by the application's operating policy. Returns
+  the effective payout settings after the update.
+  """
   @spec set_limits(Client.t(), Inttegro.Payouts.SetLimitsRequest.t(), keyword()) ::
           {:ok, Inttegro.Payouts.SettingsMutation.t()} | {:error, Exception.t()}
   def set_limits(client, request, options \\ []) do
@@ -149,7 +155,13 @@ defmodule Inttegro.Payouts do
     end
   end
 
-  @doc "Select the balance-transaction aging rule used for payouts."
+  @doc """
+  Selects when balance transactions become eligible for future payouts.
+
+  The selected canonical rule must be permitted by the application's operating policy. Changing
+  it does not rewrite payouts that have already been created. Returns the effective payout
+  settings after the update.
+  """
   @spec set_bt_aging_spec(Client.t(), Inttegro.Payouts.SetBTAgingSpecRequest.t(), keyword()) ::
           {:ok, Inttegro.Payouts.SettingsMutation.t()} | {:error, Exception.t()}
   def set_bt_aging_spec(client, request, options \\ []) do
