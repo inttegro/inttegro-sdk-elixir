@@ -37,12 +37,24 @@ defmodule Inttegro.Docs do
     recipients. A returned chime records rendering, safety, and transmission results; delivery may
     continue asynchronously after the API call succeeds.
     """,
+    "Coupons" => """
+    Creates and manages reusable coupon offers.
+
+    Coupons combine a shareable code, customer-facing profile, one or more typed benefits, and
+    default promotion duration. Archive coupons instead of deleting historical offer records.
+    """,
     "Customers" => """
     Creates and maintains customer records owned by an Inttegro application.
 
     Customers connect contact information, addresses, orders, and saved payment methods. Use a
     stable customer ID for repeat relationships and keep application-specific identifiers in
     `custom_data` rather than overloading personal fields.
+    """,
+    "Discounts" => """
+    Creates and manages rule-based discounts.
+
+    Discounts combine typed eligibility conditions, catalog targets, and a monetary or percentage
+    benefit. Existing orders preserve the offer terms accepted when they were created.
     """,
     "FileLinks" => """
     Creates controlled links for delivering files.
@@ -153,6 +165,12 @@ defmodule Inttegro.Docs do
 
     See the Orders and payments guide for creation, idempotency, confirmation, and hosted checkout.
     """,
+    "Offers" => """
+    Shared profile and target-reference values used by Commerce offers.
+
+    These values keep coupon, discount, and promotion requests consistent without moving the
+    resource operations out of their owning namespaces.
+    """,
     "Otp" => """
     Initiates, verifies, and inspects one-time passcode transactions.
 
@@ -186,6 +204,12 @@ defmodule Inttegro.Docs do
 
     Products are reusable catalog records. Publishing controls availability to public purchasing
     surfaces; archiving retires a product without rewriting historical orders that reference it.
+    """,
+    "Promotions" => """
+    Schedules and controls coupon or discount promotions.
+
+    Promotions bind an offer target to a profile, visibility, activation mode, priority, and time
+    window. Activation and schedule adjustments remain explicit lifecycle operations.
     """,
     "PurchaseIntents" => """
     Creates and manages public purchasing opportunities.
@@ -640,7 +664,7 @@ defmodule Inttegro.Docs do
     Map.fetch!(@operation_docs, {inspect(module), function})
   end
 
-  @spec module_doc(module(), :domain | :enum | :request | :union) :: String.t()
+  @spec module_doc(module(), :domain | :enum | :model | :request | :union) :: String.t()
   def module_doc(module, kind) do
     module_name = inspect(module)
     namespace = module |> Module.split() |> Enum.at(1)
@@ -680,7 +704,7 @@ defmodule Inttegro.Docs do
           #{namespace_doc}
           """
 
-        :domain ->
+        kind when kind in [:domain, :model] ->
           """
           Represents #{name} data in the #{namespace} API.
 

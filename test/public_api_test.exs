@@ -9,6 +9,72 @@ defmodule Inttegro.PublicAPITest do
              Inttegro.Money.AmountParams.new!(currency: :ghs, value: 5_000)
   end
 
+  test "offer requests preserve typed wire shapes" do
+    profile = Inttegro.Offers.Profile.new!(name: "Launch offer")
+
+    coupon =
+      Inttegro.Coupons.CreateRequest.new!(
+        code: "WELCOME10",
+        profile: profile,
+        benefits: [Inttegro.Coupons.PercentOffBenefitParams.new!(percentage: "10")],
+        promo_defaults: Inttegro.Coupons.PromoDefaults.new!(duration_value: 30)
+      )
+
+    discount =
+      Inttegro.Discounts.CreateRequest.new!(
+        profile: profile,
+        conditions: [],
+        applies_to: [Inttegro.Discounts.AppliesTo.new!(type: "order")],
+        benefit:
+          Inttegro.Discounts.BenefitParams.new!(
+            type: "percent_off",
+            percent_off: %{"percentage" => "15"}
+          )
+      )
+
+    promotion =
+      Inttegro.Promotions.CreateRequest.new!(
+        type: "coupon",
+        profile: profile,
+        schedule:
+          Inttegro.Promotions.ScheduleParams.new!(
+            starts_at: ~U[2026-12-04 00:00:00Z],
+            visibility: "public"
+          ),
+        activation: Inttegro.Promotions.Activation.new!(mode: "automatic"),
+        priority: 10,
+        coupon: Inttegro.Offers.TargetReference.new!(id: "co_123")
+      )
+
+    assert get_in(Inttegro.Codec.encode(coupon), ["promo_defaults", "duration", "unit"]) ==
+             "day"
+
+    assert get_in(Inttegro.Codec.encode(discount), ["applies_to", Access.at(0), "type"]) ==
+             "order"
+
+    assert Inttegro.Codec.encode(promotion)["type"] == "coupon"
+    assert Inttegro.Codec.encode(promotion)["coupon"] == %{"id" => "co_123"}
+
+    assert %Inttegro.Coupons.PercentOffBenefitParams{} =
+             coupon
+             |> Inttegro.Codec.encode()
+             |> Inttegro.Coupons.CreateRequest.from_map()
+             |> Map.fetch!(:benefits)
+             |> List.first()
+
+    assert %Inttegro.Discounts.BenefitParams{} =
+             discount
+             |> Inttegro.Codec.encode()
+             |> Inttegro.Discounts.CreateRequest.from_map()
+             |> Map.fetch!(:benefit)
+
+    assert %Inttegro.Promotions.ScheduleParams{} =
+             promotion
+             |> Inttegro.Codec.encode()
+             |> Inttegro.Promotions.CreateRequest.from_map()
+             |> Map.fetch!(:schedule)
+  end
+
   test "OTP purposes encode to their closed wire values" do
     assert Inttegro.Otp.Purpose.encode(:sign_in) == "sign_in"
     assert Inttegro.Otp.Purpose.decode("payment_confirmation") == :payment_confirmation
@@ -419,10 +485,12 @@ defmodule Inttegro.PublicAPITest do
       Inttegro.ChildrenPolicies,
       Inttegro.Chimes,
       Inttegro.Client,
+      Inttegro.Coupons,
       Inttegro.CustomData,
       Inttegro.CustomDataInput,
       Inttegro.CustomDataPatch,
       Inttegro.Customers,
+      Inttegro.Discounts,
       Inttegro.Errors,
       Inttegro.FileLinks,
       Inttegro.FileReferences,
@@ -432,6 +500,7 @@ defmodule Inttegro.PublicAPITest do
       Inttegro.Keys,
       Inttegro.MessageTemplates,
       Inttegro.Money,
+      Inttegro.Offers,
       Inttegro.OperatingPolicies,
       Inttegro.Orders,
       Inttegro.Otp,
@@ -440,6 +509,7 @@ defmodule Inttegro.PublicAPITest do
       Inttegro.Payouts,
       Inttegro.Prices,
       Inttegro.Products,
+      Inttegro.Promotions,
       Inttegro.PurchaseIntents,
       Inttegro.Refunds,
       Inttegro.Schedules,
@@ -461,7 +531,9 @@ defmodule Inttegro.PublicAPITest do
       Inttegro.Broadcasts,
       Inttegro.Chimes,
       Inttegro.ChildrenPolicies,
+      Inttegro.Coupons,
       Inttegro.Customers,
+      Inttegro.Discounts,
       Inttegro.FileLinks,
       Inttegro.FileReferences,
       Inttegro.Files,
@@ -475,6 +547,7 @@ defmodule Inttegro.PublicAPITest do
       Inttegro.Payouts,
       Inttegro.Prices,
       Inttegro.Products,
+      Inttegro.Promotions,
       Inttegro.PurchaseIntents,
       Inttegro.Refunds,
       Inttegro.Schedules,
