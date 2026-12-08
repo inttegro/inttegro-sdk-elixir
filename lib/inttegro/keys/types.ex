@@ -1,6 +1,6 @@
 # Generated Inttegro types for this domain. Do not edit manually.
 
-defmodule Inttegro.Keys.SecretKeyAuthResult do
+defmodule Inttegro.Keys.AuthResult do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :enum)
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :enum)
   @type t :: :succeeded | :failed | String.t()
@@ -21,7 +21,7 @@ defmodule Inttegro.Keys.SecretKeyAuthResult do
     do: Enum.find_value(@values, value, fn {key, wire} -> if wire == value, do: key end)
 end
 
-defmodule Inttegro.Keys.SecretKeyStatus do
+defmodule Inttegro.Keys.Status do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :enum)
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :enum)
   @type t :: :active | :revoked | :expired | String.t()
@@ -43,7 +43,7 @@ defmodule Inttegro.Keys.SecretKeyStatus do
     do: Enum.find_value(@values, value, fn {key, wire} -> if wire == value, do: key end)
 end
 
-defmodule Inttegro.Keys.SecretKeyTokenType do
+defmodule Inttegro.Keys.TokenType do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :enum)
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :enum)
   @type t :: :bearer | String.t()
@@ -63,7 +63,7 @@ defmodule Inttegro.Keys.SecretKeyTokenType do
     do: Enum.find_value(@values, value, fn {key, wire} -> if wire == value, do: key end)
 end
 
-defmodule Inttegro.Keys.DestroySecretKeyRequest do
+defmodule Inttegro.Keys.DestroyRequest do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   @enforce_keys [:secret_key_id]
   defstruct secret_key_id: nil
@@ -94,7 +94,7 @@ defmodule Inttegro.Keys.DestroySecretKeyRequest do
   end
 end
 
-defmodule Inttegro.Keys.GenerateSecretKeyRequest do
+defmodule Inttegro.Keys.GenerateRequest do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   defstruct label: nil
 
@@ -124,7 +124,7 @@ defmodule Inttegro.Keys.GenerateSecretKeyRequest do
   end
 end
 
-defmodule Inttegro.Keys.GeneratedSecretKey do
+defmodule Inttegro.Keys.Generated do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [:id, :token_type, :issued_at, :token]
   defstruct id: nil, label: nil, token_type: nil, issued_at: nil, token: nil
@@ -133,7 +133,7 @@ defmodule Inttegro.Keys.GeneratedSecretKey do
   @type t :: %__MODULE__{
           id: String.t(),
           label: String.t() | nil,
-          token_type: Inttegro.Keys.SecretKeyTokenType.t(),
+          token_type: Inttegro.Keys.TokenType.t(),
           issued_at: DateTime.t(),
           token: String.t()
         }
@@ -146,7 +146,7 @@ defmodule Inttegro.Keys.GeneratedSecretKey do
     %__MODULE__{
       id: Map.fetch!(map, "id"),
       label: if(is_nil(Map.get(map, "label")), do: nil, else: Map.get(map, "label")),
-      token_type: Inttegro.Keys.SecretKeyTokenType.decode(Map.fetch!(map, "token_type")),
+      token_type: Inttegro.Keys.TokenType.decode(Map.fetch!(map, "token_type")),
       issued_at: Inttegro.Codec.decode_timestamp(Map.fetch!(map, "issued_at")),
       token: Map.fetch!(map, "token")
     }
@@ -158,7 +158,7 @@ defmodule Inttegro.Keys.GeneratedSecretKey do
     %{
       "id" => Inttegro.Codec.encode(value.id),
       "label" => if(is_nil(value.label), do: nil, else: Inttegro.Codec.encode(value.label)),
-      "token_type" => Inttegro.Keys.SecretKeyTokenType.encode(value.token_type),
+      "token_type" => Inttegro.Keys.TokenType.encode(value.token_type),
       "issued_at" => Inttegro.Codec.encode(value.issued_at),
       "token" => Inttegro.Codec.encode(value.token)
     }
@@ -167,7 +167,7 @@ defmodule Inttegro.Keys.GeneratedSecretKey do
   end
 end
 
-defmodule Inttegro.Keys.LookupSecretKeyRequest do
+defmodule Inttegro.Keys.LookupRequest do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   @enforce_keys [:secret_key_id]
   defstruct secret_key_id: nil
@@ -198,7 +198,7 @@ defmodule Inttegro.Keys.LookupSecretKeyRequest do
   end
 end
 
-defmodule Inttegro.Keys.PageSecretKeysRequest do
+defmodule Inttegro.Keys.PageRequest do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   defstruct page: nil, number: nil, size: nil
 
@@ -253,11 +253,11 @@ defmodule Inttegro.Keys.SecretKey do
   @type t :: %__MODULE__{
           id: String.t(),
           label: String.t() | nil,
-          token_type: Inttegro.Keys.SecretKeyTokenType.t(),
+          token_type: Inttegro.Keys.TokenType.t(),
           issued_at: DateTime.t(),
           updated_at: DateTime.t() | nil,
           expires_at: DateTime.t() | nil,
-          status: Inttegro.Keys.SecretKeyStatus.t(),
+          status: Inttegro.Keys.Status.t(),
           active: boolean(),
           revoked_at: DateTime.t() | nil,
           last_used_at: DateTime.t() | nil,
@@ -272,7 +272,7 @@ defmodule Inttegro.Keys.SecretKey do
     %__MODULE__{
       id: Map.fetch!(map, "id"),
       label: if(is_nil(Map.get(map, "label")), do: nil, else: Map.get(map, "label")),
-      token_type: Inttegro.Keys.SecretKeyTokenType.decode(Map.fetch!(map, "token_type")),
+      token_type: Inttegro.Keys.TokenType.decode(Map.fetch!(map, "token_type")),
       issued_at: Inttegro.Codec.decode_timestamp(Map.fetch!(map, "issued_at")),
       updated_at:
         if(is_nil(Inttegro.Codec.decode_timestamp(Map.get(map, "updated_at"))),
@@ -284,7 +284,7 @@ defmodule Inttegro.Keys.SecretKey do
           do: nil,
           else: Inttegro.Codec.decode_timestamp(Map.get(map, "expires_at"))
         ),
-      status: Inttegro.Keys.SecretKeyStatus.decode(Map.fetch!(map, "status")),
+      status: Inttegro.Keys.Status.decode(Map.fetch!(map, "status")),
       active: Map.fetch!(map, "active"),
       revoked_at:
         if(is_nil(Inttegro.Codec.decode_timestamp(Map.get(map, "revoked_at"))),
@@ -307,13 +307,13 @@ defmodule Inttegro.Keys.SecretKey do
     %{
       "id" => Inttegro.Codec.encode(value.id),
       "label" => if(is_nil(value.label), do: nil, else: Inttegro.Codec.encode(value.label)),
-      "token_type" => Inttegro.Keys.SecretKeyTokenType.encode(value.token_type),
+      "token_type" => Inttegro.Keys.TokenType.encode(value.token_type),
       "issued_at" => Inttegro.Codec.encode(value.issued_at),
       "updated_at" =>
         if(is_nil(value.updated_at), do: nil, else: Inttegro.Codec.encode(value.updated_at)),
       "expires_at" =>
         if(is_nil(value.expires_at), do: nil, else: Inttegro.Codec.encode(value.expires_at)),
-      "status" => Inttegro.Keys.SecretKeyStatus.encode(value.status),
+      "status" => Inttegro.Keys.Status.encode(value.status),
       "active" => Inttegro.Codec.encode(value.active),
       "revoked_at" =>
         if(is_nil(value.revoked_at), do: nil, else: Inttegro.Codec.encode(value.revoked_at)),
@@ -327,7 +327,7 @@ defmodule Inttegro.Keys.SecretKey do
   end
 end
 
-defmodule Inttegro.Keys.SecretKeyPage do
+defmodule Inttegro.Keys.Page do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [:number, :size, :count, :total, :has_more, :keys]
   defstruct number: nil, size: nil, count: nil, total: nil, has_more: nil, keys: nil
@@ -374,7 +374,7 @@ defmodule Inttegro.Keys.SecretKeyPage do
   end
 end
 
-defmodule Inttegro.Keys.SecretKeyUsage do
+defmodule Inttegro.Keys.Usage do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [:key, :usage]
   defstruct key: nil, usage: nil
@@ -382,7 +382,7 @@ defmodule Inttegro.Keys.SecretKeyUsage do
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :domain)
   @type t :: %__MODULE__{
           key: Inttegro.Keys.SecretKey.t(),
-          usage: Inttegro.Keys.SecretKeyUsagePage.t()
+          usage: Inttegro.Keys.UsagePage.t()
         }
   @doc Inttegro.Docs.constructor_doc(__MODULE__)
   @spec new!(map() | keyword()) :: t()
@@ -392,7 +392,7 @@ defmodule Inttegro.Keys.SecretKeyUsage do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       key: Inttegro.Keys.SecretKey.from_map(Map.fetch!(map, "key")),
-      usage: Inttegro.Keys.SecretKeyUsagePage.from_map(Map.fetch!(map, "usage"))
+      usage: Inttegro.Keys.UsagePage.from_map(Map.fetch!(map, "usage"))
     }
   end
 
@@ -408,7 +408,7 @@ defmodule Inttegro.Keys.SecretKeyUsage do
   end
 end
 
-defmodule Inttegro.Keys.SecretKeyUsagePage do
+defmodule Inttegro.Keys.UsagePage do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [:number, :size, :count, :total, :has_more, :rows]
   defstruct number: nil, size: nil, count: nil, total: nil, has_more: nil, rows: nil
@@ -420,7 +420,7 @@ defmodule Inttegro.Keys.SecretKeyUsagePage do
           count: integer(),
           total: integer(),
           has_more: boolean(),
-          rows: [Inttegro.Keys.SecretKeyUsageRow.t()]
+          rows: [Inttegro.Keys.UsageRow.t()]
         }
   @doc Inttegro.Docs.constructor_doc(__MODULE__)
   @spec new!(map() | keyword()) :: t()
@@ -436,7 +436,7 @@ defmodule Inttegro.Keys.SecretKeyUsagePage do
       has_more: Map.fetch!(map, "has_more"),
       rows:
         Enum.map(Map.fetch!(map, "rows"), fn item ->
-          Inttegro.Keys.SecretKeyUsageRow.from_map(item)
+          Inttegro.Keys.UsageRow.from_map(item)
         end)
     }
   end
@@ -457,7 +457,7 @@ defmodule Inttegro.Keys.SecretKeyUsagePage do
   end
 end
 
-defmodule Inttegro.Keys.SecretKeyUsageRequest do
+defmodule Inttegro.Keys.UsageRequest do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   @enforce_keys [:secret_key_id]
   defstruct number: nil, page: nil, size: nil, secret_key_id: nil
@@ -497,7 +497,7 @@ defmodule Inttegro.Keys.SecretKeyUsageRequest do
   end
 end
 
-defmodule Inttegro.Keys.SecretKeyUsageRow do
+defmodule Inttegro.Keys.UsageRow do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [:secret_key_id, :occurred_at, :auth_result]
   defstruct secret_key_id: nil, occurred_at: nil, auth_result: nil
@@ -506,7 +506,7 @@ defmodule Inttegro.Keys.SecretKeyUsageRow do
   @type t :: %__MODULE__{
           secret_key_id: String.t(),
           occurred_at: DateTime.t(),
-          auth_result: Inttegro.Keys.SecretKeyAuthResult.t()
+          auth_result: Inttegro.Keys.AuthResult.t()
         }
   @doc Inttegro.Docs.constructor_doc(__MODULE__)
   @spec new!(map() | keyword()) :: t()
@@ -517,7 +517,7 @@ defmodule Inttegro.Keys.SecretKeyUsageRow do
     %__MODULE__{
       secret_key_id: Map.fetch!(map, "secret_key_id"),
       occurred_at: Inttegro.Codec.decode_timestamp(Map.fetch!(map, "occurred_at")),
-      auth_result: Inttegro.Keys.SecretKeyAuthResult.decode(Map.fetch!(map, "auth_result"))
+      auth_result: Inttegro.Keys.AuthResult.decode(Map.fetch!(map, "auth_result"))
     }
   end
 
@@ -527,14 +527,14 @@ defmodule Inttegro.Keys.SecretKeyUsageRow do
     %{
       "secret_key_id" => Inttegro.Codec.encode(value.secret_key_id),
       "occurred_at" => Inttegro.Codec.encode(value.occurred_at),
-      "auth_result" => Inttegro.Keys.SecretKeyAuthResult.encode(value.auth_result)
+      "auth_result" => Inttegro.Keys.AuthResult.encode(value.auth_result)
     }
     |> Enum.reject(fn {_key, item} -> is_nil(item) end)
     |> Map.new()
   end
 end
 
-defmodule Inttegro.Keys.UpdateSecretKeyRequest do
+defmodule Inttegro.Keys.UpdateRequest do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   @enforce_keys [:label, :secret_key_id]
   defstruct label: nil, secret_key_id: nil

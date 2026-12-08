@@ -91,7 +91,7 @@ defmodule Inttegro.PublicAPITest do
 
     assert Inttegro.Codec.encode(inline) == %{"capabilities" => %{}}
 
-    request = Inttegro.Apps.CreateApplicationRequest.new!(name: "Child", operating_policy: named)
+    request = Inttegro.Apps.CreateRequest.new!(name: "Child", operating_policy: named)
     assert Inttegro.Codec.encode(request)["operating_policy"] == %{"id" => "op_123"}
   end
 

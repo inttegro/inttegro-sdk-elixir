@@ -10,26 +10,26 @@ defmodule Inttegro.Keys do
   ## Parameters
 
   * `client` — an authenticated `Inttegro.Client`.
-  * `request` — a `Inttegro.Keys.GenerateSecretKeyRequest` containing the operation input.
+  * `request` — a `Inttegro.Keys.GenerateRequest` containing the operation input.
   * `options` — request options such as `:idempotency_key` and additional `:headers`.
 
   ## Returns
 
-  Returns `{:ok, Inttegro.Keys.GeneratedSecretKey.t()}` when Inttegro accepts and decodes the operation. Returns
+  Returns `{:ok, Inttegro.Keys.Generated.t()}` when Inttegro accepts and decodes the operation. Returns
   `{:error, exception}` for API, transport, or decoding failures. A successful API response can
   still describe an asynchronous resource that has not reached its terminal state.
 
   ## Example
 
-      request = Inttegro.Keys.GenerateSecretKeyRequest.new!(request_attributes)
+      request = Inttegro.Keys.GenerateRequest.new!(request_attributes)
 
       case Inttegro.Keys.generate(client, request) do
         {:ok, result} -> result
         {:error, error} -> {:error, error}
       end
   """
-  @spec generate(Client.t(), Inttegro.Keys.GenerateSecretKeyRequest.t(), keyword()) ::
-          {:ok, Inttegro.Keys.GeneratedSecretKey.t()} | {:error, Exception.t()}
+  @spec generate(Client.t(), Inttegro.Keys.GenerateRequest.t(), keyword()) ::
+          {:ok, Inttegro.Keys.Generated.t()} | {:error, Exception.t()}
   def generate(client, request, options \\ []) do
     with {:ok, value} <-
            Client.request(
@@ -42,7 +42,7 @@ defmodule Inttegro.Keys do
              "key",
              true
            ) do
-      {:ok, Inttegro.Keys.GeneratedSecretKey.from_map(value)}
+      {:ok, Inttegro.Keys.Generated.from_map(value)}
     end
   end
 
@@ -52,26 +52,26 @@ defmodule Inttegro.Keys do
   ## Parameters
 
   * `client` — an authenticated `Inttegro.Client`.
-  * `request` — a `Inttegro.Keys.PageSecretKeysRequest` containing the operation input.
+  * `request` — a `Inttegro.Keys.PageRequest` containing the operation input.
   * `options` — request options such as `:idempotency_key` and additional `:headers`.
 
   ## Returns
 
-  Returns `{:ok, Inttegro.Keys.SecretKeyPage.t()}` when Inttegro accepts and decodes the operation. Returns
+  Returns `{:ok, Inttegro.Keys.Page.t()}` when Inttegro accepts and decodes the operation. Returns
   `{:error, exception}` for API, transport, or decoding failures. A successful API response can
   still describe an asynchronous resource that has not reached its terminal state.
 
   ## Example
 
-      request = Inttegro.Keys.PageSecretKeysRequest.new!(request_attributes)
+      request = Inttegro.Keys.PageRequest.new!(request_attributes)
 
       case Inttegro.Keys.page(client, request) do
         {:ok, result} -> result
         {:error, error} -> {:error, error}
       end
   """
-  @spec page(Client.t(), Inttegro.Keys.PageSecretKeysRequest.t(), keyword()) ::
-          {:ok, Inttegro.Keys.SecretKeyPage.t()} | {:error, Exception.t()}
+  @spec page(Client.t(), Inttegro.Keys.PageRequest.t(), keyword()) ::
+          {:ok, Inttegro.Keys.Page.t()} | {:error, Exception.t()}
   def page(client, request, options \\ []) do
     with {:ok, value} <-
            Client.request(
@@ -84,7 +84,7 @@ defmodule Inttegro.Keys do
              "page",
              true
            ) do
-      {:ok, Inttegro.Keys.SecretKeyPage.from_map(value)}
+      {:ok, Inttegro.Keys.Page.from_map(value)}
     end
   end
 
@@ -94,7 +94,7 @@ defmodule Inttegro.Keys do
   ## Parameters
 
   * `client` — an authenticated `Inttegro.Client`.
-  * `request` — a `Inttegro.Keys.LookupSecretKeyRequest` containing the operation input.
+  * `request` — a `Inttegro.Keys.LookupRequest` containing the operation input.
   * `options` — request options such as `:idempotency_key` and additional `:headers`.
 
   ## Returns
@@ -105,14 +105,14 @@ defmodule Inttegro.Keys do
 
   ## Example
 
-      request = Inttegro.Keys.LookupSecretKeyRequest.new!(request_attributes)
+      request = Inttegro.Keys.LookupRequest.new!(request_attributes)
 
       case Inttegro.Keys.lookup(client, request) do
         {:ok, result} -> result
         {:error, error} -> {:error, error}
       end
   """
-  @spec lookup(Client.t(), Inttegro.Keys.LookupSecretKeyRequest.t(), keyword()) ::
+  @spec lookup(Client.t(), Inttegro.Keys.LookupRequest.t(), keyword()) ::
           {:ok, Inttegro.Keys.SecretKey.t()} | {:error, Exception.t()}
   def lookup(client, request, options \\ []) do
     with {:ok, value} <-
@@ -136,7 +136,7 @@ defmodule Inttegro.Keys do
   ## Parameters
 
   * `client` — an authenticated `Inttegro.Client`.
-  * `request` — a `Inttegro.Keys.UpdateSecretKeyRequest` containing the operation input.
+  * `request` — a `Inttegro.Keys.UpdateRequest` containing the operation input.
   * `options` — request options such as `:idempotency_key` and additional `:headers`.
 
   ## Returns
@@ -147,14 +147,14 @@ defmodule Inttegro.Keys do
 
   ## Example
 
-      request = Inttegro.Keys.UpdateSecretKeyRequest.new!(request_attributes)
+      request = Inttegro.Keys.UpdateRequest.new!(request_attributes)
 
       case Inttegro.Keys.update(client, request) do
         {:ok, result} -> result
         {:error, error} -> {:error, error}
       end
   """
-  @spec update(Client.t(), Inttegro.Keys.UpdateSecretKeyRequest.t(), keyword()) ::
+  @spec update(Client.t(), Inttegro.Keys.UpdateRequest.t(), keyword()) ::
           {:ok, Inttegro.Keys.SecretKey.t()} | {:error, Exception.t()}
   def update(client, request, options \\ []) do
     with {:ok, value} <-
@@ -178,7 +178,7 @@ defmodule Inttegro.Keys do
   ## Parameters
 
   * `client` — an authenticated `Inttegro.Client`.
-  * `request` — a `Inttegro.Keys.DestroySecretKeyRequest` containing the operation input.
+  * `request` — a `Inttegro.Keys.DestroyRequest` containing the operation input.
   * `options` — request options such as `:idempotency_key` and additional `:headers`.
 
   ## Returns
@@ -189,14 +189,14 @@ defmodule Inttegro.Keys do
 
   ## Example
 
-      request = Inttegro.Keys.DestroySecretKeyRequest.new!(request_attributes)
+      request = Inttegro.Keys.DestroyRequest.new!(request_attributes)
 
       case Inttegro.Keys.destroy(client, request) do
         {:ok, result} -> result
         {:error, error} -> {:error, error}
       end
   """
-  @spec destroy(Client.t(), Inttegro.Keys.DestroySecretKeyRequest.t(), keyword()) ::
+  @spec destroy(Client.t(), Inttegro.Keys.DestroyRequest.t(), keyword()) ::
           {:ok, Inttegro.Keys.SecretKey.t()} | {:error, Exception.t()}
   def destroy(client, request, options \\ []) do
     with {:ok, value} <-
@@ -220,26 +220,26 @@ defmodule Inttegro.Keys do
   ## Parameters
 
   * `client` — an authenticated `Inttegro.Client`.
-  * `request` — a `Inttegro.Keys.SecretKeyUsageRequest` containing the operation input.
+  * `request` — a `Inttegro.Keys.UsageRequest` containing the operation input.
   * `options` — request options such as `:idempotency_key` and additional `:headers`.
 
   ## Returns
 
-  Returns `{:ok, Inttegro.Keys.SecretKeyUsage.t()}` when Inttegro accepts and decodes the operation. Returns
+  Returns `{:ok, Inttegro.Keys.Usage.t()}` when Inttegro accepts and decodes the operation. Returns
   `{:error, exception}` for API, transport, or decoding failures. A successful API response can
   still describe an asynchronous resource that has not reached its terminal state.
 
   ## Example
 
-      request = Inttegro.Keys.SecretKeyUsageRequest.new!(request_attributes)
+      request = Inttegro.Keys.UsageRequest.new!(request_attributes)
 
       case Inttegro.Keys.usage(client, request) do
         {:ok, result} -> result
         {:error, error} -> {:error, error}
       end
   """
-  @spec usage(Client.t(), Inttegro.Keys.SecretKeyUsageRequest.t(), keyword()) ::
-          {:ok, Inttegro.Keys.SecretKeyUsage.t()} | {:error, Exception.t()}
+  @spec usage(Client.t(), Inttegro.Keys.UsageRequest.t(), keyword()) ::
+          {:ok, Inttegro.Keys.Usage.t()} | {:error, Exception.t()}
   def usage(client, request, options \\ []) do
     with {:ok, value} <-
            Client.request(
@@ -252,7 +252,7 @@ defmodule Inttegro.Keys do
              nil,
              true
            ) do
-      {:ok, Inttegro.Keys.SecretKeyUsage.from_map(value)}
+      {:ok, Inttegro.Keys.Usage.from_map(value)}
     end
   end
 end

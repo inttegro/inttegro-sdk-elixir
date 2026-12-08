@@ -51,6 +51,7 @@ SPECIAL = {
 # supporting name relative to its namespace (`Orders.Address`,
 # `Payments.Attempt`, `Customers.CreateRequest`).
 DOMAIN_NAMES = {
+  "Apps" => %w[Applications Application Apps App],
   "BalanceTransactions" => %w[BalanceTransactions BalanceTransaction],
   "Balances" => %w[Balances Balance],
   "BankAccounts" => %w[BankAccounts BankAccount],
@@ -63,6 +64,7 @@ DOMAIN_NAMES = {
   "Files" => %w[Files File],
   "FinancialAccounts" => %w[FinancialAccounts FinancialAccount],
   "Invoices" => %w[Invoices Invoice],
+  "Keys" => %w[SecretKeys SecretKey],
   "MessageTemplates" => %w[MessageTemplates MessageTemplate],
   "Orders" => %w[Orders Order],
   "Otp" => %w[OTPs OTP],
