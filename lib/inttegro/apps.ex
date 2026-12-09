@@ -10,7 +10,7 @@ defmodule Inttegro.Apps do
   ## Parameters
 
   * `client` — an authenticated `Inttegro.Client`.
-  * `request` — a `Inttegro.Apps.CreateApplicationRequest` containing the operation input.
+  * `request` — a `Inttegro.Apps.CreateRequest` containing the operation input.
   * `options` — request options such as `:idempotency_key` and additional `:headers`.
 
   ## Returns
@@ -21,14 +21,14 @@ defmodule Inttegro.Apps do
 
   ## Example
 
-      request = Inttegro.Apps.CreateApplicationRequest.new!(request_attributes)
+      request = Inttegro.Apps.CreateRequest.new!(request_attributes)
 
       case Inttegro.Apps.create(client, request) do
         {:ok, result} -> result
         {:error, error} -> {:error, error}
       end
   """
-  @spec create(Client.t(), Inttegro.Apps.CreateApplicationRequest.t(), keyword()) ::
+  @spec create(Client.t(), Inttegro.Apps.CreateRequest.t(), keyword()) ::
           {:ok, Inttegro.Apps.Application.t()} | {:error, Exception.t()}
   def create(client, request, options \\ []) do
     with {:ok, value} <-
@@ -107,7 +107,7 @@ defmodule Inttegro.Apps do
   ## Parameters
 
   * `client` — an authenticated `Inttegro.Client`.
-  * `request` — a `Inttegro.Apps.UpdateApplicationRequest` containing the operation input.
+  * `request` — a `Inttegro.Apps.UpdateRequest` containing the operation input.
   * `options` — request options such as `:idempotency_key` and additional `:headers`.
 
   ## Returns
@@ -118,14 +118,14 @@ defmodule Inttegro.Apps do
 
   ## Example
 
-      request = Inttegro.Apps.UpdateApplicationRequest.new!(request_attributes)
+      request = Inttegro.Apps.UpdateRequest.new!(request_attributes)
 
       case Inttegro.Apps.update(client, request) do
         {:ok, result} -> result
         {:error, error} -> {:error, error}
       end
   """
-  @spec update(Client.t(), Inttegro.Apps.UpdateApplicationRequest.t(), keyword()) ::
+  @spec update(Client.t(), Inttegro.Apps.UpdateRequest.t(), keyword()) ::
           {:ok, Inttegro.Apps.Application.t()} | {:error, Exception.t()}
   def update(client, request, options \\ []) do
     with {:ok, value} <-

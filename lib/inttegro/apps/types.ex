@@ -1,6 +1,6 @@
 # Generated Inttegro types for this domain. Do not edit manually.
 
-defmodule Inttegro.Apps.AppCredentialOwner do
+defmodule Inttegro.Apps.CredentialOwner do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :enum)
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :enum)
   @type t :: :child | :parent | String.t()
@@ -21,7 +21,7 @@ defmodule Inttegro.Apps.AppCredentialOwner do
     do: Enum.find_value(@values, value, fn {key, wire} -> if wire == value, do: key end)
 end
 
-defmodule Inttegro.Apps.AppManagementRole do
+defmodule Inttegro.Apps.ManagementRole do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :enum)
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :enum)
   @type t :: :parent | :child | String.t()
@@ -42,7 +42,7 @@ defmodule Inttegro.Apps.AppManagementRole do
     do: Enum.find_value(@values, value, fn {key, wire} -> if wire == value, do: key end)
 end
 
-defmodule Inttegro.Apps.AppRelationshipKind do
+defmodule Inttegro.Apps.RelationshipKind do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :enum)
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :enum)
   @type t :: :placement | String.t()
@@ -62,7 +62,7 @@ defmodule Inttegro.Apps.AppRelationshipKind do
     do: Enum.find_value(@values, value, fn {key, wire} -> if wire == value, do: key end)
 end
 
-defmodule Inttegro.Apps.AppRelationshipStatus do
+defmodule Inttegro.Apps.RelationshipStatus do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :enum)
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :enum)
   @type t :: :active | :inactive | :suspended | :revoked | String.t()
@@ -311,8 +311,8 @@ defmodule Inttegro.Apps.Application do
           archived_at: DateTime.t() | nil,
           capabilities: Inttegro.Apps.CapabilityProjection.t(),
           children_policy: Inttegro.ChildrenPolicies.ChildrenPolicy.t() | nil,
-          secret_key: Inttegro.Apps.ApplicationSecretKey.t() | nil,
-          relationship: Inttegro.Apps.ApplicationRelationship.t() | nil,
+          secret_key: Inttegro.Apps.SecretKey.t() | nil,
+          relationship: Inttegro.Apps.Relationship.t() | nil,
           operating_policy: Inttegro.OperatingPolicies.ApplicationPolicy.t() | nil
         }
   @doc Inttegro.Docs.constructor_doc(__MODULE__)
@@ -347,12 +347,12 @@ defmodule Inttegro.Apps.Application do
       secret_key:
         if(is_nil(Map.get(map, "secret_key")),
           do: nil,
-          else: Inttegro.Apps.ApplicationSecretKey.from_map(Map.get(map, "secret_key"))
+          else: Inttegro.Apps.SecretKey.from_map(Map.get(map, "secret_key"))
         ),
       relationship:
         if(is_nil(Map.get(map, "relationship")),
           do: nil,
-          else: Inttegro.Apps.ApplicationRelationship.from_map(Map.get(map, "relationship"))
+          else: Inttegro.Apps.Relationship.from_map(Map.get(map, "relationship"))
         ),
       operating_policy:
         if(is_nil(Map.get(map, "operating_policy")),
@@ -400,7 +400,7 @@ defmodule Inttegro.Apps.Application do
   end
 end
 
-defmodule Inttegro.Apps.ApplicationRelationshipParent do
+defmodule Inttegro.Apps.RelationshipParent do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [:id, :name]
   defstruct id: nil, name: nil, alias: nil
@@ -433,7 +433,7 @@ defmodule Inttegro.Apps.ApplicationRelationshipParent do
   end
 end
 
-defmodule Inttegro.Apps.ApplicationRelationship do
+defmodule Inttegro.Apps.Relationship do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [
     :id,
@@ -451,9 +451,9 @@ defmodule Inttegro.Apps.ApplicationRelationship do
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :domain)
   @type t :: %__MODULE__{
           id: String.t(),
-          kind: Inttegro.Apps.AppRelationshipKind.t(),
-          parent: Inttegro.Apps.ApplicationRelationshipParent.t(),
-          status: Inttegro.Apps.AppRelationshipStatus.t(),
+          kind: Inttegro.Apps.RelationshipKind.t(),
+          parent: Inttegro.Apps.RelationshipParent.t(),
+          status: Inttegro.Apps.RelationshipStatus.t(),
           created_at: DateTime.t()
         }
   @doc Inttegro.Docs.constructor_doc(__MODULE__)
@@ -464,9 +464,9 @@ defmodule Inttegro.Apps.ApplicationRelationship do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       id: Map.fetch!(map, "id"),
-      kind: Inttegro.Apps.AppRelationshipKind.decode(Map.fetch!(map, "kind")),
-      parent: Inttegro.Apps.ApplicationRelationshipParent.from_map(Map.fetch!(map, "parent")),
-      status: Inttegro.Apps.AppRelationshipStatus.decode(Map.fetch!(map, "status")),
+      kind: Inttegro.Apps.RelationshipKind.decode(Map.fetch!(map, "kind")),
+      parent: Inttegro.Apps.RelationshipParent.from_map(Map.fetch!(map, "parent")),
+      status: Inttegro.Apps.RelationshipStatus.decode(Map.fetch!(map, "status")),
       created_at: Inttegro.Codec.decode_timestamp(Map.fetch!(map, "created_at"))
     }
   end
@@ -476,9 +476,9 @@ defmodule Inttegro.Apps.ApplicationRelationship do
   def to_map(value) do
     %{
       "id" => Inttegro.Codec.encode(value.id),
-      "kind" => Inttegro.Apps.AppRelationshipKind.encode(value.kind),
+      "kind" => Inttegro.Apps.RelationshipKind.encode(value.kind),
       "parent" => Inttegro.Codec.encode(value.parent),
-      "status" => Inttegro.Apps.AppRelationshipStatus.encode(value.status),
+      "status" => Inttegro.Apps.RelationshipStatus.encode(value.status),
       "created_at" => Inttegro.Codec.encode(value.created_at)
     }
     |> Enum.reject(fn {_key, item} -> is_nil(item) end)
@@ -486,7 +486,7 @@ defmodule Inttegro.Apps.ApplicationRelationship do
   end
 end
 
-defmodule Inttegro.Apps.ApplicationRelationshipPolicy do
+defmodule Inttegro.Apps.RelationshipPolicy do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [:child_standing, :management, :credentials]
   defstruct child_standing: nil, management: nil, credentials: nil
@@ -494,8 +494,8 @@ defmodule Inttegro.Apps.ApplicationRelationshipPolicy do
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :domain)
   @type t :: %__MODULE__{
           child_standing: String.t(),
-          management: Inttegro.Apps.AppManagementRole.t(),
-          credentials: Inttegro.Apps.AppCredentialOwner.t()
+          management: Inttegro.Apps.ManagementRole.t(),
+          credentials: Inttegro.Apps.CredentialOwner.t()
         }
   @doc Inttegro.Docs.constructor_doc(__MODULE__)
   @spec new!(map() | keyword()) :: t()
@@ -505,8 +505,8 @@ defmodule Inttegro.Apps.ApplicationRelationshipPolicy do
   def from_map(map) when is_map(map) do
     %__MODULE__{
       child_standing: Map.fetch!(map, "child_standing"),
-      management: Inttegro.Apps.AppManagementRole.decode(Map.fetch!(map, "management")),
-      credentials: Inttegro.Apps.AppCredentialOwner.decode(Map.fetch!(map, "credentials"))
+      management: Inttegro.Apps.ManagementRole.decode(Map.fetch!(map, "management")),
+      credentials: Inttegro.Apps.CredentialOwner.decode(Map.fetch!(map, "credentials"))
     }
   end
 
@@ -515,15 +515,15 @@ defmodule Inttegro.Apps.ApplicationRelationshipPolicy do
   def to_map(value) do
     %{
       "child_standing" => Inttegro.Codec.encode(value.child_standing),
-      "management" => Inttegro.Apps.AppManagementRole.encode(value.management),
-      "credentials" => Inttegro.Apps.AppCredentialOwner.encode(value.credentials)
+      "management" => Inttegro.Apps.ManagementRole.encode(value.management),
+      "credentials" => Inttegro.Apps.CredentialOwner.encode(value.credentials)
     }
     |> Enum.reject(fn {_key, item} -> is_nil(item) end)
     |> Map.new()
   end
 end
 
-defmodule Inttegro.Apps.ApplicationSecretKey do
+defmodule Inttegro.Apps.SecretKey do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   defstruct id: nil, token_type: nil, issued_at: nil, token: nil
 
@@ -569,7 +569,7 @@ defmodule Inttegro.Apps.ApplicationSecretKey do
   end
 end
 
-defmodule Inttegro.Apps.CreateApplicationRequest do
+defmodule Inttegro.Apps.CreateRequest do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   @enforce_keys [:name]
   defstruct alias: nil,
@@ -586,7 +586,7 @@ defmodule Inttegro.Apps.CreateApplicationRequest do
           description: String.t() | nil,
           legal_entity_type: String.t() | nil,
           placement_parent_application_id: String.t() | nil,
-          relationship_policy: Inttegro.Apps.CreateApplicationRequestRelationshipPolicy.t() | nil,
+          relationship_policy: Inttegro.Apps.CreateRequestRelationshipPolicy.t() | nil,
           operating_policy:
             Inttegro.OperatingPolicies.SelectionByID.t()
             | Inttegro.OperatingPolicies.InlineSelection.t()
@@ -617,7 +617,7 @@ defmodule Inttegro.Apps.CreateApplicationRequest do
         if(is_nil(Map.get(map, "relationship_policy")),
           do: nil,
           else:
-            Inttegro.Apps.CreateApplicationRequestRelationshipPolicy.from_map(
+            Inttegro.Apps.CreateRequestRelationshipPolicy.from_map(
               Map.get(map, "relationship_policy")
             )
         ),
@@ -668,15 +668,15 @@ defmodule Inttegro.Apps.CreateApplicationRequest do
     do: Inttegro.OperatingPolicies.InlineSelection.from_map(value)
 end
 
-defmodule Inttegro.Apps.CreateApplicationRequestRelationshipPolicy do
+defmodule Inttegro.Apps.CreateRequestRelationshipPolicy do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   defstruct child_standing: nil, management: nil, credentials: nil
 
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :request)
   @type t :: %__MODULE__{
           child_standing: String.t() | nil,
-          management: Inttegro.Apps.AppManagementRole.t() | nil,
-          credentials: Inttegro.Apps.AppCredentialOwner.t() | nil
+          management: Inttegro.Apps.ManagementRole.t() | nil,
+          credentials: Inttegro.Apps.CredentialOwner.t() | nil
         }
   @doc Inttegro.Docs.constructor_doc(__MODULE__)
   @spec new!(map() | keyword()) :: t()
@@ -690,12 +690,12 @@ defmodule Inttegro.Apps.CreateApplicationRequestRelationshipPolicy do
       management:
         if(is_nil(Map.get(map, "management")),
           do: nil,
-          else: Inttegro.Apps.AppManagementRole.decode(Map.get(map, "management"))
+          else: Inttegro.Apps.ManagementRole.decode(Map.get(map, "management"))
         ),
       credentials:
         if(is_nil(Map.get(map, "credentials")),
           do: nil,
-          else: Inttegro.Apps.AppCredentialOwner.decode(Map.get(map, "credentials"))
+          else: Inttegro.Apps.CredentialOwner.decode(Map.get(map, "credentials"))
         )
     }
   end
@@ -712,12 +712,12 @@ defmodule Inttegro.Apps.CreateApplicationRequestRelationshipPolicy do
       "management" =>
         if(is_nil(value.management),
           do: nil,
-          else: Inttegro.Apps.AppManagementRole.encode(value.management)
+          else: Inttegro.Apps.ManagementRole.encode(value.management)
         ),
       "credentials" =>
         if(is_nil(value.credentials),
           do: nil,
-          else: Inttegro.Apps.AppCredentialOwner.encode(value.credentials)
+          else: Inttegro.Apps.CredentialOwner.encode(value.credentials)
         )
     }
     |> Enum.reject(fn {_key, item} -> is_nil(item) end)
@@ -725,7 +725,7 @@ defmodule Inttegro.Apps.CreateApplicationRequestRelationshipPolicy do
   end
 end
 
-defmodule Inttegro.Apps.UpdateApplicationRequest do
+defmodule Inttegro.Apps.UpdateRequest do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :request)
   defstruct name: nil, alias: nil, description: nil, legal_entity_type: nil, operating_policy: nil
 

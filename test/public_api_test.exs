@@ -91,7 +91,7 @@ defmodule Inttegro.PublicAPITest do
 
     assert Inttegro.Codec.encode(inline) == %{"capabilities" => %{}}
 
-    request = Inttegro.Apps.CreateApplicationRequest.new!(name: "Child", operating_policy: named)
+    request = Inttegro.Apps.CreateRequest.new!(name: "Child", operating_policy: named)
     assert Inttegro.Codec.encode(request)["operating_policy"] == %{"id" => "op_123"}
   end
 
@@ -102,7 +102,13 @@ defmodule Inttegro.PublicAPITest do
         "type" => "payment",
         "payment_id" => "py_1",
         "order_id" => "or_1",
-        "amount" => %{"currency" => "ghs", "value" => 2_500},
+        "amount" => %{
+          "available" => 1_500,
+          "currency" => "ghs",
+          "pending" => 1_000,
+          "spent" => 0,
+          "value" => 2_500
+        },
         "available_amount" => %{"currency" => "ghs", "value" => 1_500},
         "pending_amount" => %{"currency" => "ghs", "value" => 1_000},
         "spent_amount" => %{"currency" => "ghs", "value" => 0},
@@ -123,6 +129,8 @@ defmodule Inttegro.PublicAPITest do
       })
 
     assert transaction.available_amount.value == 1_500
+    assert transaction.amount.available == 1_500
+    assert transaction.amount.spent == 0
 
     assert [%{type: :payout, status: :pending, payout: %{id: "po_1"}}] =
              transaction.allocations

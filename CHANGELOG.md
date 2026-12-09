@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0
+
+- Breaking: dropped redundant app and key module prefixes.
+- Breaking: aligned balance-transaction models to the public contract, including payment amount partitions.
+
 ## 0.16.0
 
 - Added typed coupon, discount, and promotion resources covering their complete

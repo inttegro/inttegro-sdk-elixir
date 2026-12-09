@@ -160,7 +160,6 @@ defmodule Inttegro.BalanceTransactions.BalanceTransaction do
             paid_at: nil,
             payment_id: nil,
             payout_id: nil,
-            payout_configuration: nil,
             pending_amount: nil,
             refund_id: nil,
             spent_amount: nil,
@@ -179,7 +178,6 @@ defmodule Inttegro.BalanceTransactions.BalanceTransaction do
           paid_at: DateTime.t() | nil,
           payment_id: String.t() | nil,
           payout_id: String.t() | nil,
-          payout_configuration: Inttegro.Payments.PayoutConfiguration.t() | nil,
           pending_amount: Inttegro.BalanceTransactions.Amount.t() | nil,
           refund_id: String.t() | nil,
           spent_amount: Inttegro.BalanceTransactions.Amount.t() | nil,
@@ -227,12 +225,6 @@ defmodule Inttegro.BalanceTransactions.BalanceTransaction do
       payment_id:
         if(is_nil(Map.get(map, "payment_id")), do: nil, else: Map.get(map, "payment_id")),
       payout_id: if(is_nil(Map.get(map, "payout_id")), do: nil, else: Map.get(map, "payout_id")),
-      payout_configuration:
-        if(is_nil(Map.get(map, "payout_configuration")),
-          do: nil,
-          else:
-            Inttegro.Payments.PayoutConfiguration.from_map(Map.get(map, "payout_configuration"))
-        ),
       pending_amount:
         if(is_nil(Map.get(map, "pending_amount")),
           do: nil,
@@ -275,11 +267,6 @@ defmodule Inttegro.BalanceTransactions.BalanceTransaction do
         if(is_nil(value.payment_id), do: nil, else: Inttegro.Codec.encode(value.payment_id)),
       "payout_id" =>
         if(is_nil(value.payout_id), do: nil, else: Inttegro.Codec.encode(value.payout_id)),
-      "payout_configuration" =>
-        if(is_nil(value.payout_configuration),
-          do: nil,
-          else: Inttegro.Codec.encode(value.payout_configuration)
-        ),
       "pending_amount" =>
         if(is_nil(value.pending_amount),
           do: nil,
@@ -302,11 +289,14 @@ end
 defmodule Inttegro.BalanceTransactions.Amount do
   @moduledoc Inttegro.Docs.module_doc(__MODULE__, :domain)
   @enforce_keys [:currency, :value]
-  defstruct currency: nil, value: nil
+  defstruct available: nil, currency: nil, pending: nil, spent: nil, value: nil
 
   @typedoc Inttegro.Docs.type_doc(__MODULE__, :domain)
   @type t :: %__MODULE__{
+          available: integer() | nil,
           currency: String.t(),
+          pending: integer() | nil,
+          spent: integer() | nil,
           value: integer()
         }
   @doc Inttegro.Docs.constructor_doc(__MODULE__)
@@ -316,7 +306,10 @@ defmodule Inttegro.BalanceTransactions.Amount do
   @spec from_map(map()) :: t()
   def from_map(map) when is_map(map) do
     %__MODULE__{
+      available: Map.get(map, "available"),
       currency: Map.fetch!(map, "currency"),
+      pending: Map.get(map, "pending"),
+      spent: Map.get(map, "spent"),
       value: Map.fetch!(map, "value")
     }
   end
@@ -325,7 +318,10 @@ defmodule Inttegro.BalanceTransactions.Amount do
   @spec to_map(t()) :: map()
   def to_map(value) do
     %{
+      "available" => Inttegro.Codec.encode(value.available),
       "currency" => Inttegro.Codec.encode(value.currency),
+      "pending" => Inttegro.Codec.encode(value.pending),
+      "spent" => Inttegro.Codec.encode(value.spent),
       "value" => Inttegro.Codec.encode(value.value)
     }
     |> Enum.reject(fn {_key, item} -> is_nil(item) end)
